@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean 12 - Receptionist Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+        <div class="mobile-overlay" id="mobile-overlay"></div>
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="https://images.squarespace-cdn.com/content/v1/65dec516adff7d2580b90124/37d9d0fb-8085-41bd-9f5c-aa354f22470c/012+Logo+Transparent.ai.png?format=1500w" alt="Ocean 12" class="sidebar-logo">
+                <div class="sidebar-subtitle">Dashboard</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <div class="nav-item active" data-page="live">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span class="nav-label">Live View</span>
+                    </div>
+                    <div class="nav-item" data-page="inbox">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
+                            <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+                        </svg>
+                        <span class="nav-label">Inbox</span>
+                        <span class="nav-badge urgent" id="inbox-count">5</span>
+                    </div>
+                    <div class="nav-item" data-page="history">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span class="nav-label">History</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <div class="nav-item" data-page="calendar">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <span class="nav-label">Calendar</span>
+                    </div>
+                    <div class="nav-item" data-page="reports">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+                            <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                        </svg>
+                        <span class="nav-label">Reports</span>
+                    </div>
+                    <div class="nav-item" data-page="settings">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span class="nav-label">Settings</span>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">An</div>
+                    <div class="user-details">
+                        <div class="user-name">Anna</div>
+                        <div class="user-role">Receptionist</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <h1 class="page-title" id="page-title">LIVE VIEW</h1>
+                <div class="header-actions">
+                    <span class="header-time" id="current-time">Friday, 30 Jan 2026 • 8:45 PM</span>
+                    <button class="header-btn" onclick="refreshData()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                        </svg>
+                        Refresh
+                    </button>
+                    <button class="header-btn primary" onclick="showQuickBook()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Quick Book
+                    </button>
+                </div>
+            </header>
+
+            <div class="page-container">
+                <!-- LIVE VIEW PAGE -->
+                <div class="page active" id="page-live">
+                    <!-- Live View Tabs -->
+                    <div class="live-tabs">
+                        <button class="live-tab active" data-tab="rooftop">
+                            <span class="live-tab-icon">🏙️</span>
+                            <span class="live-tab-label">Terrace</span>
+                            <span class="live-tab-status"><span class="status-dot available"></span> 8 free</span>
+                        </button>
+                        <button class="live-tab" data-tab="karaoke">
+                            <span class="live-tab-icon">🎤</span>
+                            <span class="live-tab-label">Karaoke Rooms</span>
+                            <span class="live-tab-status"><span class="status-dot available"></span> 4 free</span>
+                        </button>
+                    </div>
+
+                    <!-- Rooftop Tab Content -->
+                    <div class="live-tab-content active" id="tab-rooftop">
+                        <div class="live-stats">
+                            <div class="stat-card highlight">
+                                <div class="stat-label">Tables Occupied</div>
+                                <div class="stat-value">12/25</div>
+                            </div>
+                            <div class="stat-card highlight">
+                                <div class="stat-label">Guests Seated</div>
+                                <div class="stat-value">48</div>
+                            </div>
+                            <div class="stat-card highlight">
+                                <div class="stat-label">Reserved Tonight</div>
+                                <div class="stat-value">5</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Available Now</div>
+                                <div class="stat-value">8</div>
+                            </div>
+                        </div>
+
+                        <div class="live-filters">
+                            <button class="filter-btn active" data-status="all">All Tables</button>
+                            <button class="filter-btn" data-status="available">Available</button>
+                            <button class="filter-btn" data-status="occupied">Occupied</button>
+                            <button class="filter-btn" data-status="reserved">Reserved</button>
+                            <button class="filter-btn" data-status="cleaning">Cleaning</button>
+                        </div>
+
+                        <div class="map-section-full">
+                            <div class="map-header">
+                                <div class="map-title">Terrace Floor Plan</div>
+                                <div class="map-legend">
+                                    <span class="legend-item"><span class="legend-dot available"></span> Available</span>
+                                    <span class="legend-item"><span class="legend-dot occupied"></span> Occupied</span>
+                                    <span class="legend-item"><span class="legend-dot reserved"></span> Reserved</span>
+                                    <span class="legend-item"><span class="legend-dot cleaning"></span> Cleaning</span>
+                                </div>
+                            </div>
+                            
+                            <div class="terrace-grid">
+                                <!-- Terrace A Section -->
+                                <div class="terrace-section">
+                                    <div class="section-label">Terrace A</div>
+                                    <div class="section-tables">
+                                        <div class="table-slot occupied" onclick="showTableDetails('A1')">
+                                            <span class="table-number">A1</span>
+                                            <span class="table-pax">2 max</span>
+                                        </div>
+                                        <div class="table-slot available" onclick="showTableDetails('A2')">
+                                            <span class="table-number">A2</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot reserved" onclick="showTableDetails('A3')">
+                                            <span class="table-number">A3</span>
+                                            <span class="table-pax">2 max</span>
+                                        </div>
+                                        <div class="table-slot occupied" onclick="showTableDetails('A4')">
+                                            <span class="table-number">A4</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot available" onclick="showTableDetails('A5')">
+                                            <span class="table-number">A5</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Terrace B Section -->
+                                <div class="terrace-section">
+                                    <div class="section-label">Terrace B</div>
+                                    <div class="section-tables">
+                                        <div class="table-slot occupied" onclick="showTableDetails('B1')">
+                                            <span class="table-number">B1</span>
+                                            <span class="table-pax">5 max</span>
+                                        </div>
+                                        <div class="table-slot cleaning" onclick="showTableDetails('B2')">
+                                            <span class="table-number">B2</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot available" onclick="showTableDetails('B3')">
+                                            <span class="table-number">B3</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot occupied" onclick="showTableDetails('B4')">
+                                            <span class="table-number">B4</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot reserved" onclick="showTableDetails('B5')">
+                                            <span class="table-number">B5</span>
+                                            <span class="table-pax">2 max</span>
+                                        </div>
+                                        <div class="table-slot available" onclick="showTableDetails('B6')">
+                                            <span class="table-number">B6</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot occupied" onclick="showTableDetails('B7')">
+                                            <span class="table-number">B7</span>
+                                            <span class="table-pax">2 max</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Terrace C Section -->
+                                <div class="terrace-section">
+                                    <div class="section-label">Terrace C</div>
+                                    <div class="section-tables">
+                                        <div class="table-slot available" onclick="showTableDetails('C1')">
+                                            <span class="table-number">C1</span>
+                                            <span class="table-pax">6 max</span>
+                                        </div>
+                                        <div class="table-slot occupied" onclick="showTableDetails('C2')">
+                                            <span class="table-number">C2</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot occupied" onclick="showTableDetails('C3')">
+                                            <span class="table-number">C3</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot reserved" onclick="showTableDetails('C4')">
+                                            <span class="table-number">C4</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot available" onclick="showTableDetails('C5')">
+                                            <span class="table-number">C5</span>
+                                            <span class="table-pax">2 max</span>
+                                        </div>
+                                        <div class="table-slot occupied" onclick="showTableDetails('C6')">
+                                            <span class="table-number">C6</span>
+                                            <span class="table-pax">2 max</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Terrace D - Smoking Section -->
+                                <div class="terrace-section smoking">
+                                    <div class="section-label">🚬 Section D </div>
+                                    <div class="section-tables">
+                                        <div class="table-slot occupied" onclick="showTableDetails('D1')">
+                                            <span class="table-number">D1</span>
+                                            <span class="table-pax">6 max</span>
+                                        </div>
+                                        <div class="table-slot available" onclick="showTableDetails('D2')">
+                                            <span class="table-number">D2</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot available" onclick="showTableDetails('D3')">
+                                            <span class="table-number">D3</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot reserved" onclick="showTableDetails('D4')">
+                                            <span class="table-number">D4</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                        <div class="table-slot occupied" onclick="showTableDetails('D5')">
+                                            <span class="table-number">D5</span>
+                                            <span class="table-pax">6 max</span>
+                                        </div>
+                                        <div class="table-slot cleaning" onclick="showTableDetails('D6')">
+                                            <span class="table-number">D6</span>
+                                            <span class="table-pax">4 max</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Karaoke Tab Content -->
+                    <div class="live-tab-content" id="tab-karaoke">
+                        <div class="live-stats">
+                            <div class="stat-card highlight">
+                                <div class="stat-label">Rooms Occupied</div>
+                                <div class="stat-value">18/33</div>
+                            </div>
+                            <div class="stat-card highlight">
+                                <div class="stat-label">Guests Singing</div>
+                                <div class="stat-value">124</div>
+                            </div>
+                            <div class="stat-card highlight">
+                                <div class="stat-label">Reserved Tonight</div>
+                                <div class="stat-value">6</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Available Now</div>
+                                <div class="stat-value">9</div>
+                            </div>
+                        </div>
+
+                        <div class="live-filters">
+                            <button class="filter-btn active" data-status="all">All Rooms</button>
+                            <button class="filter-btn" data-status="available">Available</button>
+                            <button class="filter-btn" data-status="occupied">Occupied</button>
+                            <button class="filter-btn" data-status="reserved">Reserved</button>
+                        </div>
+
+                        <div class="map-section-full">
+                            <div class="map-header">
+                                <div class="map-title">Room Status</div>
+                                <div class="map-legend">
+                                    <span class="legend-item"><span class="legend-dot available"></span> Available</span>
+                                    <span class="legend-item"><span class="legend-dot occupied"></span> In Session</span>
+                                    <span class="legend-item"><span class="legend-dot reserved"></span> Reserved</span>
+                                    <span class="legend-item"><span class="legend-dot offline"></span> Offline</span>
+                                </div>
+                            </div>
+                            
+                            <div class="karaoke-grid">
+                                <!-- Small Rooms (6 max) -->
+                                <div class="room-section">
+                                    <div class="room-section-label">Small Rooms <span class="room-section-cap">6 pax</span></div>
+                                    <div class="room-section-grid">
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.1')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.1</div>
+                                            <div class="room-timer">1:24</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.2')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.2</div>
+                                        </div>
+                                        <div class="room-slot reserved" onclick="showRoomDetails('0.3')">
+                                            <span class="room-status reserved"></span>
+                                            <div class="room-name">0.3</div>
+                                            <div class="room-time">9pm</div>
+                                        </div>
+                                        <div class="room-slot offline" onclick="showRoomDetails('0.6')">
+                                            <span class="room-status offline"></span>
+                                            <div class="room-name">0.6</div>
+                                            <div class="room-time">Offline</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.20')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.20</div>
+                                            <div class="room-timer">2:15</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.22')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.22</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.25')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.25</div>
+                                            <div class="room-timer">0:45</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Medium Rooms (8 max) -->
+                                <div class="room-section">
+                                    <div class="room-section-label">Medium Rooms <span class="room-section-cap">8 pax</span></div>
+                                    <div class="room-section-grid">
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.5')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.5</div>
+                                            <div class="room-timer">3:10</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.8')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.8</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.9')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.9</div>
+                                            <div class="room-timer">1:52</div>
+                                        </div>
+                                        <div class="room-slot reserved" onclick="showRoomDetails('0.10')">
+                                            <span class="room-status reserved"></span>
+                                            <div class="room-name">0.10</div>
+                                            <div class="room-time">9:30</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.11')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.11</div>
+                                            <div class="room-timer">2:30</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.12')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.12</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.15')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.15</div>
+                                            <div class="room-timer">0:58</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.17')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.17</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.18')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.18</div>
+                                            <div class="room-timer">1:15</div>
+                                        </div>
+                                        <div class="room-slot reserved" onclick="showRoomDetails('0.19')">
+                                            <span class="room-status reserved"></span>
+                                            <div class="room-name">0.19</div>
+                                            <div class="room-time">10pm</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.21')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.21</div>
+                                            <div class="room-timer">2:42</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.27')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.27</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Large Rooms (12-15 max) -->
+                                <div class="room-section">
+                                    <div class="room-section-label">Large Rooms <span class="room-section-cap">12-15 pax</span></div>
+                                    <div class="room-section-grid">
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.7')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.7</div>
+                                            <div class="room-cap">12 max</div>
+                                            <div class="room-timer">1:30</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.16')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.16</div>
+                                            <div class="room-cap">12 max</div>
+                                        </div>
+                                        <div class="room-slot reserved" onclick="showRoomDetails('0.23')">
+                                            <span class="room-status reserved"></span>
+                                            <div class="room-name">0.23</div>
+                                            <div class="room-cap">12 max</div>
+                                            <div class="room-time">8:30</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.26')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.26</div>
+                                            <div class="room-cap">15 max</div>
+                                            <div class="room-timer">2:18</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.28')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.28</div>
+                                            <div class="room-cap">15 max</div>
+                                            <div class="room-timer">3:45</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.29')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.29</div>
+                                            <div class="room-cap">12 max</div>
+                                        </div>
+                                        <div class="room-slot occupied" onclick="showRoomDetails('0.30')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">0.30</div>
+                                            <div class="room-cap">12 max</div>
+                                            <div class="room-timer">1:05</div>
+                                        </div>
+                                        <div class="room-slot reserved" onclick="showRoomDetails('0.31')">
+                                            <span class="room-status reserved"></span>
+                                            <div class="room-name">0.31</div>
+                                            <div class="room-cap">12 max</div>
+                                            <div class="room-time">9pm</div>
+                                        </div>
+                                        <div class="room-slot available" onclick="showRoomDetails('0.32')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">0.32</div>
+                                            <div class="room-cap">12 max</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- VIP Rooms -->
+                                <div class="room-section vip-section">
+                                    <div class="room-section-label">⭐ VIP Suites <span class="room-section-cap">29-47 pax</span></div>
+                                    <div class="room-section-grid vip-grid">
+                                        <div class="room-slot vip occupied" onclick="showRoomDetails('VIP168')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">VIP 168</div>
+                                            <div class="room-cap">29 max • No Smoking Balcony</div>
+                                            <div class="room-timer">2:30</div>
+                                        </div>
+                                        <div class="room-slot vip available" onclick="showRoomDetails('VIP666')">
+                                            <span class="room-status available"></span>
+                                            <div class="room-name">VIP 666</div>
+                                            <div class="room-cap">32 max</div>
+                                        </div>
+                                        <div class="room-slot vip occupied" onclick="showRoomDetails('VIP777')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">VIP 777</div>
+                                            <div class="room-cap">43 max</div>
+                                            <div class="room-timer">4:15</div>
+                                        </div>
+                                        <div class="room-slot vip reserved" onclick="showRoomDetails('VIP888')">
+                                            <span class="room-status reserved"></span>
+                                            <div class="room-name">VIP 888</div>
+                                            <div class="room-cap">29 max</div>
+                                            <div class="room-time">9pm</div>
+                                        </div>
+                                        <div class="room-slot vip occupied" onclick="showRoomDetails('VIP999')">
+                                            <span class="room-status occupied"></span>
+                                            <div class="room-name">VIP 999</div>
+                                            <div class="room-cap">47 max • Premium Suite</div>
+                                            <div class="room-timer">5:22</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INBOX PAGE -->
+                <div class="page" id="page-inbox">
+                    <div class="inbox-header">
+                        <div class="inbox-filters">
+                            <button class="filter-btn active" data-filter="all">All (5)</button>
+                            <button class="filter-btn" data-filter="karaoke">Karaoke (2)</button>
+                            <button class="filter-btn" data-filter="rooftop">Rooftop (1)</button>
+                            <button class="filter-btn" data-filter="vip">VIP (1)</button>
+                            <button class="filter-btn" data-filter="event">Events (1)</button>
+                        </div>
+                        <div class="inbox-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                            </svg>
+                            <input type="text" placeholder="Search by name, phone, email...">
+                        </div>
+                    </div>
+
+                    <div class="booking-list">
+                        <!-- Karaoke Booking -->
+                        <div class="booking-card karaoke">
+                            <div class="booking-top">
+                                <span class="booking-type-badge karaoke">🎤 Karaoke - Diamond Package</span>
+                                <span class="booking-time-received">Received 5 mins ago</span>
+                            </div>
+                            <div class="booking-main">
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Customer</span>
+                                    <span class="booking-field-value">Michael Chen</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Phone</span>
+                                    <span class="booking-field-value">0412 345 678</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Email</span>
+                                    <span class="booking-field-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ff92d19c979a91bf9a929e9693d19c9092">[email&#160;protected]</a></span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Date & Time</span>
+                                    <span class="booking-field-value highlight">Sat, 31 Jan • 8:00 PM</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Guests</span>
+                                    <span class="booking-field-value">12 people</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Deposit Paid</span>
+                                    <span class="booking-field-value highlight">$429.00</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <button class="action-btn accept" onclick="acceptBooking(1)">✓ Accept</button>
+                                <button class="action-btn deny" onclick="denyBooking(1)">✕ Deny</button>
+                                <button class="action-btn view" onclick="viewBookingDetails(1)">View Details</button>
+                            </div>
+                        </div>
+
+                        <!-- VIP Room Request -->
+                        <div class="booking-card vip">
+                            <div class="booking-top">
+                                <span class="booking-type-badge vip">⭐ VIP Room Request</span>
+                                <span class="booking-time-received">Received 18 mins ago</span>
+                            </div>
+                            <div class="booking-main">
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Customer</span>
+                                    <span class="booking-field-value">Jennifer Wang</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Phone</span>
+                                    <span class="booking-field-value">0433 987 654</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Best Contact Time</span>
+                                    <span class="booking-field-value">7pm - 9pm</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Date & Time</span>
+                                    <span class="booking-field-value highlight">Fri, 6 Feb • 9:00 PM</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Guests</span>
+                                    <span class="booking-field-value">28 people</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Room Preference</span>
+                                    <span class="booking-field-value">VIP888 or VIP666</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <button class="action-btn accept" onclick="acceptBooking(2)">📞 Call & Confirm</button>
+                                <button class="action-btn deny" onclick="denyBooking(2)">✕ Decline</button>
+                                <button class="action-btn view" onclick="viewBookingDetails(2)">View Details</button>
+                            </div>
+                        </div>
+
+                        <!-- Rooftop Booking -->
+                        <div class="booking-card rooftop">
+                            <div class="booking-top">
+                                <span class="booking-type-badge rooftop">🏙️ Rooftop Bar</span>
+                                <span class="booking-time-received">Received 32 mins ago</span>
+                            </div>
+                            <div class="booking-main">
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Customer</span>
+                                    <span class="booking-field-value">David Thompson</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Phone</span>
+                                    <span class="booking-field-value">0421 555 888</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Email</span>
+                                    <span class="booking-field-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="187c366c707775686b7776586f776a73367b7775">[email&#160;protected]</a></span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Date & Time</span>
+                                    <span class="booking-field-value highlight">Tonight • 10:30 PM</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Guests</span>
+                                    <span class="booking-field-value">6 people</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Add-ons</span>
+                                    <span class="booking-field-value">Window Seat, Cocktails</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <button class="action-btn accept" onclick="acceptBooking(3)">✓ Accept</button>
+                                <button class="action-btn deny" onclick="denyBooking(3)">✕ Deny</button>
+                                <button class="action-btn view" onclick="viewBookingDetails(3)">View Details</button>
+                            </div>
+                        </div>
+
+                        <!-- Event Request -->
+                        <div class="booking-card event">
+                            <div class="booking-top">
+                                <span class="booking-type-badge event">🎉 Event - Corporate Function</span>
+                                <span class="booking-time-received">Received 1 hour ago</span>
+                            </div>
+                            <div class="booking-main">
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Customer</span>
+                                    <span class="booking-field-value">Lisa Park (TechCorp)</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Phone</span>
+                                    <span class="booking-field-value">0400 123 456</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Email</span>
+                                    <span class="booking-field-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="74185a0415061f340011171c171b06045a171b19">[email&#160;protected]</a></span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Date & Time</span>
+                                    <span class="booking-field-value highlight">Fri, 14 Feb • 7:00 PM</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Guests</span>
+                                    <span class="booking-field-value">45 people</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Notes</span>
+                                    <span class="booking-field-value">Team celebration dinner</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <button class="action-btn accept" onclick="acceptBooking(4)">📧 Send Quote</button>
+                                <button class="action-btn deny" onclick="denyBooking(4)">✕ Decline</button>
+                                <button class="action-btn view" onclick="viewBookingDetails(4)">View Details</button>
+                            </div>
+                        </div>
+
+                        <!-- Karaoke Session -->
+                        <div class="booking-card karaoke">
+                            <div class="booking-top">
+                                <span class="booking-type-badge karaoke">🎤 Karaoke - Session</span>
+                                <span class="booking-time-received">Received 2 hours ago</span>
+                            </div>
+                            <div class="booking-main">
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Customer</span>
+                                    <span class="booking-field-value">Amy Nguyen</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Phone</span>
+                                    <span class="booking-field-value">0456 789 012</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Email</span>
+                                    <span class="booking-field-value"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4425293d6a2a042329252d286a272b29">[email&#160;protected]</a></span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Date & Time</span>
+                                    <span class="booking-field-value highlight">Sun, 1 Feb • 6:00 PM</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Duration</span>
+                                    <span class="booking-field-value">3 hours</span>
+                                </div>
+                                <div class="booking-field">
+                                    <span class="booking-field-label">Deposit Paid</span>
+                                    <span class="booking-field-value highlight">$150.00</span>
+                                </div>
+                            </div>
+                            <div class="booking-actions">
+                                <button class="action-btn accept" onclick="acceptBooking(5)">✓ Accept</button>
+                                <button class="action-btn deny" onclick="denyBooking(5)">✕ Deny</button>
+                                <button class="action-btn view" onclick="viewBookingDetails(5)">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY PAGE -->
+                <div class="page" id="page-history">
+                    <div class="history-toolbar">
+                        <div class="date-range">
+                            <input type="date" class="date-input" value="2026-01-24">
+                            <span style="color: var(--text-muted);">to</span>
+                            <input type="date" class="date-input" value="2026-01-30">
+                        </div>
+                        <div class="inbox-filters">
+                            <button class="filter-btn active">All</button>
+                            <button class="filter-btn">Confirmed</button>
+                            <button class="filter-btn">Completed</button>
+                            <button class="filter-btn">Cancelled</button>
+                            <button class="filter-btn">No-Show</button>
+                        </div>
+                        <button class="header-btn" style="margin-left: auto;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Export
+                        </button>
+                    </div>
+
+                    <div class="history-table">
+                        <div class="table-header">
+                            <span class="table-header-cell">Ref #</span>
+                            <span class="table-header-cell">Customer</span>
+                            <span class="table-header-cell">Type</span>
+                            <span class="table-header-cell">Guests</span>
+                            <span class="table-header-cell">Date</span>
+                            <span class="table-header-cell">Revenue</span>
+                            <span class="table-header-cell">Status</span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('RTB-X8K2M9')">
+                            <span class="table-cell">RTB-X8K2M9</span>
+                            <span class="table-cell">James Wilson</span>
+                            <span class="table-cell">Rooftop</span>
+                            <span class="table-cell">4</span>
+                            <span class="table-cell">30 Jan</span>
+                            <span class="table-cell">$280</span>
+                            <span class="table-cell"><span class="status-badge completed">Completed</span></span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('KAR-P3N7Q1')">
+                            <span class="table-cell">KAR-P3N7Q1</span>
+                            <span class="table-cell">Emma Liu</span>
+                            <span class="table-cell">Karaoke</span>
+                            <span class="table-cell">8</span>
+                            <span class="table-cell">29 Jan</span>
+                            <span class="table-cell">$580</span>
+                            <span class="table-cell"><span class="status-badge completed">Completed</span></span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('VIP-T9R4K2')">
+                            <span class="table-cell">VIP-T9R4K2</span>
+                            <span class="table-cell">Robert Zhang</span>
+                            <span class="table-cell">VIP Room</span>
+                            <span class="table-cell">35</span>
+                            <span class="table-cell">28 Jan</span>
+                            <span class="table-cell">$3,300</span>
+                            <span class="table-cell"><span class="status-badge completed">Completed</span></span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('KAR-M2K8P5')">
+                            <span class="table-cell">KAR-M2K8P5</span>
+                            <span class="table-cell">Sarah Kim</span>
+                            <span class="table-cell">Karaoke</span>
+                            <span class="table-cell">6</span>
+                            <span class="table-cell">28 Jan</span>
+                            <span class="table-cell">$0</span>
+                            <span class="table-cell"><span class="status-badge cancelled">Cancelled</span></span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('RTB-L5V2N8')">
+                            <span class="table-cell">RTB-L5V2N8</span>
+                            <span class="table-cell">Tom Harris</span>
+                            <span class="table-cell">Rooftop</span>
+                            <span class="table-cell">2</span>
+                            <span class="table-cell">27 Jan</span>
+                            <span class="table-cell">$100</span>
+                            <span class="table-cell"><span class="status-badge no-show">No Show</span></span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('EVT-Q7B3M1')">
+                            <span class="table-cell">EVT-Q7B3M1</span>
+                            <span class="table-cell">ABC Corp</span>
+                            <span class="table-cell">Event</span>
+                            <span class="table-cell">60</span>
+                            <span class="table-cell">26 Jan</span>
+                            <span class="table-cell">$5,800</span>
+                            <span class="table-cell"><span class="status-badge completed">Completed</span></span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('KAR-H1C9W4')">
+                            <span class="table-cell">KAR-H1C9W4</span>
+                            <span class="table-cell">Michelle Tran</span>
+                            <span class="table-cell">Karaoke</span>
+                            <span class="table-cell">10</span>
+                            <span class="table-cell">25 Jan</span>
+                            <span class="table-cell">$728</span>
+                            <span class="table-cell"><span class="status-badge completed">Completed</span></span>
+                        </div>
+                        <div class="table-row" onclick="showHistoryDetails('RTB-Y6K2J8')">
+                            <span class="table-cell">RTB-Y6K2J8</span>
+                            <span class="table-cell">Alex Brown</span>
+                            <span class="table-cell">Rooftop</span>
+                            <span class="table-cell">8</span>
+                            <span class="table-cell">24 Jan</span>
+                            <span class="table-cell">$520</span>
+                            <span class="table-cell"><span class="status-badge confirmed">Confirmed</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CALENDAR PAGE (Placeholder) -->
+                <div class="page" id="page-calendar">
+                    <div style="text-align: center; padding: 4rem 2rem;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" style="margin-bottom: 1.5rem;">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 3px; margin-bottom: 1rem;">Calendar View</h2>
+                        <p style="color: var(--text-muted); max-width: 400px; margin: 0 auto;">Full calendar integration coming soon. View all bookings in a traditional calendar format with drag-and-drop rescheduling.</p>
+                    </div>
+                </div>
+
+                <!-- REPORTS PAGE (Placeholder) -->
+                <div class="page" id="page-reports">
+                    <div style="text-align: center; padding: 4rem 2rem;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5" style="margin-bottom: 1.5rem;">
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+                            <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                        </svg>
+                        <h2 style="font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 3px; margin-bottom: 1rem;">Reports & Analytics</h2>
+                        <p style="color: var(--text-muted); max-width: 400px; margin: 0 auto;">Detailed analytics dashboard coming soon. Track revenue, booking trends, peak hours, and customer insights.</p>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PAGE -->
+                <div class="page" id="page-settings">
+                    <div class="settings-grid">
+                        <div class="settings-section">
+                            <div class="settings-section-title">Notifications</div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">New Booking Alerts</div>
+                                    <div class="setting-desc">Get notified when new bookings arrive</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Sound Notifications</div>
+                                    <div class="setting-desc">Play sound for urgent bookings</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Email Summaries</div>
+                                    <div class="setting-desc">Daily booking summary to your email</div>
+                                </div>
+                                <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Display</div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Auto-refresh Live View</div>
+                                    <div class="setting-desc">Automatically update every 30 seconds</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Show Timer Countdowns</div>
+                                    <div class="setting-desc">Display remaining time for active sessions</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Compact Mode</div>
+                                    <div class="setting-desc">Reduce spacing for more content</div>
+                                </div>
+                                <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Booking Defaults</div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Auto-confirm Small Bookings</div>
+                                    <div class="setting-desc">Automatically accept bookings under 6 people</div>
+                                </div>
+                                <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <div class="setting-label">Require Phone Verification</div>
+                                    <div class="setting-desc">VIP bookings require phone confirmation</div>
+                                </div>
+                                <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="settings-section-title">Quick Actions</div>
+                            <div class="setting-item">
+                                <button class="header-btn" style="width: 100%;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                        <polyline points="7 10 12 15 17 10"/>
+                                        <line x1="12" y1="15" x2="12" y2="3"/>
+                                    </svg>
+                                    Export All Data
+                                </button>
+                            </div>
+                            <div class="setting-item">
+                                <button class="header-btn" style="width: 100%;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                    Manage Staff Access
+                                </button>
+                            </div>
+                            <div class="setting-item">
+                                <button class="header-btn" style="width: 100%; border-color: var(--danger); color: var(--danger);">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                        <polyline points="16 17 21 12 16 7"/>
+                                        <line x1="21" y1="12" x2="9" y2="12"/>
+                                    </svg>
+                                    Sign Out
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-title">Booking Details</span>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer" id="modal-footer">
+                <button class="modal-btn secondary" onclick="closeModal()">Close</button>
+                <button class="modal-btn primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
