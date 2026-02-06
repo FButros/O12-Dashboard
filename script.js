@@ -124,6 +124,7 @@ let calendarEvents = [];
 // ============================================
 document.querySelectorAll('.nav-item').forEach(item => {
     item.addEventListener('click', function() {
+        
         const page = this.dataset.page;
         if (!page) return;
         
@@ -183,13 +184,14 @@ document.querySelectorAll('.live-tab').forEach(tab => {
 // ============================================
 // LIVE VIEW STATUS FILTERS
 // ============================================
-let currentLiveFilter = 'all';
+let currentLiveFilter = "all";
 
 function setupLiveFilters() {
     document.querySelectorAll('[data-status]').forEach(btn => {
         btn.addEventListener('click', function() {
             const status = this.dataset.status;
-            currentLiveFilter = status;
+            console.log(this.dataset.status)
+            currentLiveFilter = "available";
             
             // Update active button
             this.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -197,6 +199,7 @@ function setupLiveFilters() {
             
             // Filter table/room slots
             const activeTab = document.querySelector('.live-tab.active').dataset.tab;
+            
             filterLiveView(activeTab, status);
         });
     });
@@ -624,6 +627,30 @@ function viewBookingDetails(id) {
 // LIVE VIEW TABLE/ROOM FUNCTIONS
 // ============================================
 function showTableDetails(tableId) {
+    // Find the table element to get its current status
+    const tableElement = document.querySelector(`.table-slot[onclick*="${tableId}"]`);
+    let currentStatus = 'available';
+    
+    if (tableElement) {
+        if (tableElement.classList.contains('occupied')) currentStatus = 'occupied';
+        else if (tableElement.classList.contains('reserved')) currentStatus = 'reserved';
+        else if (tableElement.classList.contains('cleaning')) currentStatus = 'cleaning';
+    }
+    
+    const statusLabels = {
+        'available': 'Available',
+        'occupied': 'Occupied',
+        'reserved': 'Reserved',
+        'cleaning': 'Cleaning'
+    };
+    
+    const statusColors = {
+        'available': 'var(--success)',
+        'occupied': 'var(--danger)',
+        'reserved': 'var(--warning)',
+        'cleaning': 'var(--info)'
+    };
+    
     showModal(`Table ${tableId}`, `
         <div class="detail-grid">
             <div class="detail-item">
@@ -631,17 +658,56 @@ function showTableDetails(tableId) {
                 <span class="detail-value">${tableId}</span>
             </div>
             <div class="detail-item">
-                <span class="detail-label">Status</span>
-                <span class="detail-value">Available</span>
+                <span class="detail-label">Current Status</span>
+                <span class="detail-value" style="color: ${statusColors[currentStatus]}; font-weight: 600;">${statusLabels[currentStatus]}</span>
+            </div>
+        </div>
+        <div style="margin-top: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.75rem; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Change Status</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <button class="status-btn ${currentStatus === 'available' ? 'active' : ''}" onclick="changeTableStatus('${tableId}', 'available')" style="padding: 0.75rem; background: ${currentStatus === 'available' ? 'var(--success-bg)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'available' ? 'var(--success)' : 'var(--border)'}; color: ${currentStatus === 'available' ? 'var(--success)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    ✓ Available
+                </button>
+                <button class="status-btn ${currentStatus === 'occupied' ? 'active' : ''}" onclick="changeTableStatus('${tableId}', 'occupied')" style="padding: 0.75rem; background: ${currentStatus === 'occupied' ? 'var(--danger-bg)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'occupied' ? 'var(--danger)' : 'var(--border)'}; color: ${currentStatus === 'occupied' ? 'var(--danger)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    👥 Occupied
+                </button>
+                <button class="status-btn ${currentStatus === 'reserved' ? 'active' : ''}" onclick="changeTableStatus('${tableId}', 'reserved')" style="padding: 0.75rem; background: ${currentStatus === 'reserved' ? 'var(--warning-bg)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'reserved' ? 'var(--warning)' : 'var(--border)'}; color: ${currentStatus === 'reserved' ? 'var(--warning)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    📅 Reserved
+                </button>
+                <button class="status-btn ${currentStatus === 'cleaning' ? 'active' : ''}" onclick="changeTableStatus('${tableId}', 'cleaning')" style="padding: 0.75rem; background: ${currentStatus === 'cleaning' ? 'var(--info-bg)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'cleaning' ? 'var(--info)' : 'var(--border)'}; color: ${currentStatus === 'cleaning' ? 'var(--info)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    🧹 Cleaning
+                </button>
             </div>
         </div>
     `, `
         <button class="modal-btn secondary" onclick="closeModal()">Close</button>
-        <button class="modal-btn primary" onclick="quickBookTable('${tableId}')">Quick Book</button>
     `);
 }
 
 function showRoomDetails(roomId) {
+    // Find the room element to get its current status
+    const roomElement = document.querySelector(`.room-slot[onclick*="${roomId}"]`);
+    let currentStatus = 'available';
+    if (roomElement) {
+        if (roomElement.classList.contains('occupied')) currentStatus = 'occupied';
+        else if (roomElement.classList.contains('reserved')) currentStatus = 'reserved';
+        else if (roomElement.classList.contains('offline')) currentStatus = 'offline';
+    }
+    
+    const statusLabels = {
+        'available': 'Available',
+        'occupied': 'In Session',
+        'reserved': 'Reserved',
+        'offline': 'Offline'
+    };
+    
+    const statusColors = {
+        'available': 'var(--success)',
+        'occupied': 'var(--danger)',
+        'reserved': 'var(--warning)',
+        'offline': 'var(--text-muted)'
+    };
+    
     showModal(`Room ${roomId}`, `
         <div class="detail-grid">
             <div class="detail-item">
@@ -649,13 +715,29 @@ function showRoomDetails(roomId) {
                 <span class="detail-value">${roomId}</span>
             </div>
             <div class="detail-item">
-                <span class="detail-label">Status</span>
-                <span class="detail-value">Available</span>
+                <span class="detail-label">Current Status</span>
+                <span class="detail-value" style="color: ${statusColors[currentStatus]}; font-weight: 600;">${statusLabels[currentStatus]}</span>
+            </div>
+        </div>
+        <div style="margin-top: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.75rem; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Change Status</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <button class="status-btn ${currentStatus === 'available' ? 'active' : ''}" onclick="changeRoomStatus('${roomId}', 'available')" style="padding: 0.75rem; background: ${currentStatus === 'available' ? 'var(--success-bg)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'available' ? 'var(--success)' : 'var(--border)'}; color: ${currentStatus === 'available' ? 'var(--success)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    ✓ Available
+                </button>
+                <button class="status-btn ${currentStatus === 'occupied' ? 'active' : ''}" onclick="changeRoomStatus('${roomId}', 'occupied')" style="padding: 0.75rem; background: ${currentStatus === 'occupied' ? 'var(--danger-bg)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'occupied' ? 'var(--danger)' : 'var(--border)'}; color: ${currentStatus === 'occupied' ? 'var(--danger)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    🎤 In Session
+                </button>
+                <button class="status-btn ${currentStatus === 'reserved' ? 'active' : ''}" onclick="changeRoomStatus('${roomId}', 'reserved')" style="padding: 0.75rem; background: ${currentStatus === 'reserved' ? 'var(--warning-bg)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'reserved' ? 'var(--warning)' : 'var(--border)'}; color: ${currentStatus === 'reserved' ? 'var(--warning)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    📅 Reserved
+                </button>
+                <button class="status-btn ${currentStatus === 'offline' ? 'active' : ''}" onclick="changeRoomStatus('${roomId}', 'offline')" style="padding: 0.75rem; background: ${currentStatus === 'offline' ? 'rgba(122, 122, 122, 0.2)' : 'var(--dark-hover)'}; border: 1px solid ${currentStatus === 'offline' ? 'var(--text-muted)' : 'var(--border)'}; color: ${currentStatus === 'offline' ? 'var(--text-muted)' : 'var(--text)'}; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">
+                    ⚠️ Offline
+                </button>
             </div>
         </div>
     `, `
         <button class="modal-btn secondary" onclick="closeModal()">Close</button>
-        <button class="modal-btn primary" onclick="quickBookRoom('${roomId}')">Quick Book</button>
     `);
 }
 
@@ -687,6 +769,137 @@ function endSession(roomId) {
 function checkIn(roomId) {
     closeModal();
     showToast('success', 'Checked In', `Guests checked into ${roomId}`);
+}
+
+// Status change functions
+function changeTableStatus(tableId, newStatus) {
+    const tableElement = document.querySelector(`.table-slot[onclick*="${tableId}"]`);
+    if (!tableElement) return;
+    
+    // Remove all status classes
+    tableElement.classList.remove('available', 'occupied', 'reserved', 'cleaning');
+    
+    // Add new status class
+    tableElement.classList.add(newStatus);
+    
+    // Close modal
+    closeModal();
+    
+    // Show success toast
+    const statusMessages = {
+        'available': 'Table is now available',
+        'occupied': 'Table marked as occupied',
+        'reserved': 'Table marked as reserved',
+        'cleaning': 'Table marked for cleaning'
+    };
+    
+    showToast('success', `Table ${tableId} Updated`, statusMessages[newStatus]);
+    
+    // Update statistics
+    updateTerraceStats();
+}
+
+function changeRoomStatus(roomId, newStatus) {
+    const roomElement = document.querySelector(`.room-slot[onclick*="${roomId}"]`);
+    if (!roomElement) return;
+    
+    // Remove all status classes
+    roomElement.classList.remove('available', 'occupied', 'reserved', 'offline');
+    
+    // Add new status class
+    roomElement.classList.add(newStatus);
+    
+    // Update the visual status indicator
+    const statusDot = roomElement.querySelector('.room-status');
+    if (statusDot) {
+        statusDot.classList.remove('available', 'occupied', 'reserved', 'offline');
+        statusDot.classList.add(newStatus);
+    }
+    
+    // Close modal
+    closeModal();
+    
+    // Show success toast
+    const statusMessages = {
+        'available': 'Room is now available',
+        'occupied': 'Room is now in session',
+        'reserved': 'Room marked as reserved',
+        'offline': 'Room marked as offline'
+    };
+    
+    showToast('success', `Room ${roomId} Updated`, statusMessages[newStatus]);
+    
+    // Update statistics
+    updateKaraokeStats();
+}
+
+function updateTerraceStats() {
+    const tables = document.querySelectorAll('#tab-rooftop .table-slot');
+    let occupied = 0;
+    let available = 0;
+    let reserved = 0;
+    let cleaning = 0;
+    
+    tables.forEach(table => {
+        if (table.classList.contains('occupied')) occupied++;
+        else if (table.classList.contains('available')) available++;
+        else if (table.classList.contains('reserved')) reserved++;
+        else if (table.classList.contains('cleaning')) cleaning++;
+    });
+    
+    // Update the stats display
+    const statsContainer = document.querySelector('#tab-rooftop .live-stats');
+    if (statsContainer) {
+        const statCards = statsContainer.querySelectorAll('.stat-value');
+        if (statCards[0]) statCards[0].textContent = `${occupied}/${tables.length}`;
+        if (statCards[3]) statCards[3].textContent = available;
+    }
+    
+    // Update tab status
+    const terraceTab = document.querySelector('[data-tab="rooftop"]');
+    if (terraceTab) {
+        const statusText = terraceTab.querySelector('.live-tab-status');
+        if (statusText) {
+            statusText.innerHTML = `<span class="status-dot available"></span> ${available} free`;
+        }
+    }
+    
+}
+
+function updateKaraokeStats() {
+    
+    const rooms = document.querySelectorAll('#tab-karaoke .room-slot');
+    let occupied = 0;
+    let available = 0;
+    let reserved = 0;
+    let offline = 0;
+    
+    rooms.forEach(room => {
+        if (room.classList.contains('occupied')) occupied++;
+        else if (room.classList.contains('available')) available++;
+        else if (room.classList.contains('reserved')) reserved++;
+        else if (room.classList.contains('offline')) offline++;
+    });
+    
+    // Update the stats display
+    const statsContainer = document.querySelector('#tab-karaoke .live-stats');
+    if (statsContainer) {
+        
+        const statCards = statsContainer.querySelectorAll('.stat-value');
+        if (statCards[0]) statCards[0].textContent = `${occupied}/${rooms.length}`;
+        if (statCards[3]) statCards[3].textContent = available;
+    }
+    
+    // Update tab status
+    const karaokeTab = document.querySelector('[data-tab="karaoke"]');
+    if (karaokeTab) {
+        
+        const statusText = karaokeTab.querySelector('.live-tab-status');
+        if (statusText) {
+            statusText.innerHTML = `<span class="status-dot available"></span> ${available} free`;
+            
+        }
+    }
 }
 
 // ============================================
@@ -1045,9 +1258,24 @@ document.addEventListener('DOMContentLoaded', function() {
     // Setup filters
     setupInboxFilters();
     setupLiveFilters();
+    const activeTab = document.querySelector('.live-tab.active').dataset.tab;
     
+    filterLiveView(activeTab, 'available');
+    
+            
     console.log('Ocean 12 Dashboard initialized');
 });
+
+function handleKaraokeLiveTab(){
+   activeTab = document.querySelector('.live-tab.active').dataset.tab;
+   if (activeTab ==='rooftop'){
+    activeTab = 'karaoke';
+     filterLiveView(activeTab, 'available');
+   }
+    console.log(activeTab);
+   
+    
+}
 // ============================================
 // MOBILE MENU
 // ============================================
