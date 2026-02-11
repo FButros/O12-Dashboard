@@ -2148,6 +2148,91 @@ body {
         flex-direction: column;
         gap: 1rem;
     }
+    
+    /* Terrace sheet mobile optimizations */
+    .terrace-sheet-container {
+        padding: 0.5rem;
+    }
+    
+    .terrace-sheet-header {
+        padding: 1rem;
+    }
+    
+    .session-toggle {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .session-btn {
+        width: 100%;
+        padding: 0.75rem 1rem;
+    }
+    
+    .terrace-sheet-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .terrace-sheet {
+        font-size: 0.75rem;
+    }
+    
+    .terrace-sheet th {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.6rem;
+    }
+    
+    .terrace-sheet td {
+        padding: 0.5rem 0.4rem;
+        font-size: 0.7rem;
+    }
+    
+    /* Keep sticky columns even smaller on mobile */
+    .terrace-sheet th.sticky-col:first-child,
+    .terrace-sheet td.sticky-col:first-child {
+        width: 40px;
+        min-width: 40px;
+        max-width: 40px;
+    }
+    
+    .terrace-sheet th.sticky-col:nth-child(2),
+    .terrace-sheet td.sticky-col:nth-child(2) {
+        left: 40px;
+        width: 55px;
+        min-width: 55px;
+        max-width: 55px;
+    }
+    
+    .terrace-sheet td.table-name-cell {
+        width: 40px;
+        min-width: 40px;
+        max-width: 40px;
+        font-size: 0.65rem;
+        padding: 0.5rem 0.2rem;
+    }
+    
+    .terrace-sheet td.capacity-cell {
+        width: 55px;
+        min-width: 55px;
+        max-width: 55px;
+        font-size: 0.6rem;
+    }
+    
+    /* Data columns slightly narrower on mobile */
+    .terrace-sheet td.editable-cell {
+        min-width: 110px;
+        width: 110px;
+    }
+    
+    .terrace-sheet th.time-slot-header {
+        font-size: 0.75rem;
+        padding: 0.5rem;
+    }
+    
+    .quick-book-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+    }
 }
 
 /* Extra small devices */
@@ -2406,25 +2491,25 @@ body {
 .terrace-sheet td.sticky-col {
     position: sticky;
     background: var(--dark);
-    z-index: 20;
+    z-index: 10;
 }
 
 /* Remove sticky from header labels - only data cells should be sticky */
 .terrace-sheet thead th.sticky-col {
     position: relative;
-    z-index: 15;
+    z-index: 50;
 }
 
 .terrace-sheet tbody th.sticky-col,
 .terrace-sheet tbody td.sticky-col {
     position: sticky;
+    z-index: 10;
 }
 
 /* First column (TABLE) - Even smaller width */
 .terrace-sheet th.sticky-col:first-child,
 .terrace-sheet td.sticky-col:first-child {
     left: 0;
-    z-index: 25;
     width: 45px;
     min-width: 45px;
     max-width: 45px;
@@ -2434,7 +2519,6 @@ body {
 .terrace-sheet th.sticky-col:nth-child(2),
 .terrace-sheet td.sticky-col:nth-child(2) {
     left: 45px; /* Width of first column */
-    z-index: 25;
     width: 65px;
     min-width: 65px;
     max-width: 65px;
@@ -2460,11 +2544,11 @@ body {
 
 /* Make header row sticky cols even higher z-index to be on top of everything */
 .terrace-sheet thead th.sticky-col:first-child {
-    z-index: 15;
+    z-index: 50;
 }
 
 .terrace-sheet thead th.sticky-col:nth-child(2) {
-    z-index: 15;
+    z-index: 50;
 }
 
 /* Add shadow to frozen columns for visual separation */
@@ -2500,7 +2584,7 @@ body {
     border: none;
     border-bottom: 1px solid rgba(201, 168, 117, 0.1);
     position: sticky;
-    z-index: 15;
+    z-index: 30;
     text-transform: uppercase;
     letter-spacing: 1px;
     line-height: 1.2;
@@ -2511,11 +2595,13 @@ body {
 /* First header row sticks to top */
 .terrace-sheet thead .header-row-1 th {
     top: 0;
+    z-index: 50;
 }
 
 /* Second header row sticks below first row */
 .terrace-sheet thead .header-row-2 th {
     top: 2.2rem; /* Height of first row */
+    z-index: 50;
 }
 
 .terrace-sheet-container.fullscreen-disabled .terrace-sheet th {
