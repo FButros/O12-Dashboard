@@ -1,4 +1,114 @@
 // ============================================
+// THEME TOGGLE (Dark/Light Mode)
+// ============================================
+function initTheme() {
+    const saved = localStorage.getItem('ocean12-theme') || 'dark';
+    if (saved === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        updateThemeUI(false);
+    }
+}
+
+function toggleTheme() {
+    const isCurrentlyDark = !document.documentElement.hasAttribute('data-theme') || 
+                            document.documentElement.getAttribute('data-theme') === 'dark';
+    
+    if (isCurrentlyDark) {
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('ocean12-theme', 'light');
+        updateThemeUI(false);
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('ocean12-theme', 'dark');
+        updateThemeUI(true);
+    }
+}
+
+function updateThemeUI(isDark) {
+    // Update sidebar toggle icons
+    const moonIcons = document.querySelectorAll('.theme-icon-moon');
+    const sunIcons = document.querySelectorAll('.theme-icon-sun');
+    const label = document.querySelector('.theme-toggle-label');
+    const settingsToggle = document.getElementById('theme-toggle-settings');
+    
+    moonIcons.forEach(el => el.style.display = isDark ? 'block' : 'none');
+    sunIcons.forEach(el => el.style.display = isDark ? 'none' : 'block');
+    if (label) label.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    if (settingsToggle) {
+        if (isDark) {
+            settingsToggle.classList.add('active');
+        } else {
+            settingsToggle.classList.remove('active');
+        }
+    }
+}
+
+// Initialize theme on load
+initTheme();
+
+// ============================================
+// DATA STORAGE
+// ============================================
+
+// Terrace Bar Table Data
+const terraceTableData = [
+    { name: 'Section A', capacity: '', section: true, sectionId: 'section-a' },
+    { name: 'A1', capacity: 2 },
+    { name: 'A2', capacity: 4 },
+    { name: 'A3', capacity: 2 },
+    { name: 'A4', capacity: 4 },
+    { name: 'A5', capacity: 4 },
+    
+    { name: 'Section B', capacity: '', section: true, sectionId: 'section-b' },
+    { name: 'B1', capacity: 5 },
+    { name: 'B2', capacity: 4 },
+    { name: 'B3', capacity: 4 },
+    { name: 'B4', capacity: 4 },
+    { name: 'B5', capacity: 2 },
+    { name: 'B6', capacity: 4 },
+    { name: 'B7', capacity: 2 },
+    
+    { name: 'Section C', capacity: '', section: true, sectionId: 'section-c' },
+    { name: 'C1', capacity: 6 },
+    { name: 'C2', capacity: 5 },
+    { name: 'C3', capacity: 6 },
+    { name: 'C4', capacity: 4 },
+    { name: 'C5', capacity: 2 },
+    { name: 'C6', capacity: 2 },
+    
+    { name: 'Section D - Smoking/Cigar Area', capacity: '', section: true, sectionId: 'section-d' },
+    { name: 'D1', capacity: 6 },
+    { name: 'D2', capacity: 4 },
+    { name: 'D3', capacity: 6 },
+    { name: 'D4', capacity: 5 },
+    { name: 'D5', capacity: 6 },
+    { name: 'D6', capacity: 4 },
+    
+    { name: 'Indoor Bar', capacity: '', section: true, sectionId: 'section-indoor' },
+    { name: 'DJ Couches CO1', capacity: 4 },
+    { name: 'DJ Couches CO2', capacity: 4 },
+    { name: 'Bar Table M7', capacity: 5 },
+    { name: 'Bar Table M8', capacity: 4 },
+    { name: 'Bar NorthWest M9', capacity: 2 },
+    { name: 'Bar NorthWest M10', capacity: 3 },
+    { name: 'Side Table M2 (Stairs)', capacity: 2 },
+    { name: 'Side Table M3 (Middle)', capacity: 2 },
+    { name: 'Side Table M4 (Cashier)', capacity: 2 }
+];
+
+// Track collapsed sections
+let collapsedSections = new Set();
+
+// Track closed sections (unavailable for booking)
+let closedSections = new Set();
+
+// Store booking data for the terrace table
+let terraceBookings = {
+    slot1: {}, // 8:00pm - 10:00pm
+    slot2: {}  // 10:30pm - 1:00am
+};
+
+// ============================================
 // DATA STORAGE
 // ============================================
 let bookingsData = [
@@ -1251,6 +1361,15 @@ function confirmQuickBook() {
 // INITIALIZE
 // ============================================
 document.addEventListener('DOMContentLoaded', function() {
+    // Load terrace bookings from storage
+    loadTerraceBookingsFromStorage();
+    
+    // Load closed sections from storage
+    loadClosedSectionsFromStorage();
+    
+    // Render terrace table
+    renderTerraceTable();
+    
     // Initial render
     renderInbox();
     updateInboxCount(0);
@@ -1275,6 +1394,31 @@ function handleKaraokeLiveTab(){
     console.log(activeTab);
    
     
+}
+
+// ============================================
+// HEADER TAB SWITCHING (NEW)
+// ============================================
+function switchHeaderTab(tab) {
+    // Update header tab buttons
+    document.querySelectorAll('.header-tab').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`.header-tab[data-tab="${tab}"]`).classList.add('active');
+    
+    // Update tab content
+    document.querySelectorAll('.live-tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    
+    // Update active tab variable
+    activeTab = tab;
+    
+    // If switching to karaoke, initialize it
+    if (tab === 'karaoke') {
+        handleKaraokeLiveTab();
+    }
 }
 // ============================================
 // MOBILE MENU
@@ -1306,3 +1450,490 @@ document.querySelectorAll('.nav-item').forEach(item => {
         }
     });
 });
+// ============================================
+// TERRACE TABLE RENDERING
+// ============================================
+let currentTerraceSession = 'slot1';
+
+function renderTerraceTable() {
+    const table = document.getElementById('terrace-table');
+    if (!table) return;
+    
+    const sessionTime = currentTerraceSession === 'slot1' ? '8:00PM - 10:00PM' : '10:30PM - 1:00AM';
+    
+    let html = `
+        <thead>
+            <tr>
+                <th class="section-header">TABLE</th>
+                <th class="capacity-header">CAPACITY</th>
+                <th colspan="5" class="time-slot-header">${sessionTime}</th>
+            </tr>
+            <tr>
+                <th class="section-header"></th>
+                <th class="capacity-header"></th>
+                <th>NAME</th>
+                <th>CONTACT</th>
+                <th>PAX</th>
+                <th>DEPOSIT</th>
+                <th>NOTES</th>
+            </tr>
+        </thead>
+        <tbody>
+    `;
+    
+    let currentSection = null;
+    
+    terraceTableData.forEach((table, index) => {
+        const tableId = `table_${index}`;
+        
+        if (table.section) {
+            currentSection = table.sectionId;
+            const isCollapsed = collapsedSections.has(currentSection);
+            const isClosed = closedSections.has(currentSection);
+            const collapseIcon = isCollapsed ? '▶' : '▼';
+            const closedBadge = isClosed ? '<span class="closed-badge">CLOSED</span>' : '';
+            
+            // Section header row with visible action buttons
+            html += `
+                <tr class="section-header-row ${isCollapsed ? 'section-collapsed' : ''} ${isClosed ? 'section-closed' : ''}" 
+                    data-section="${currentSection}">
+                    <td colspan="7" class="section-header">
+                        <div class="section-header-content">
+                            <div class="section-header-left" onclick="toggleSection('${currentSection}')">
+                                <span class="section-collapse-icon">${collapseIcon}</span>
+                                <span class="section-name">${table.name.toUpperCase()}</span>
+                                ${closedBadge}
+                            </div>
+                            <div class="section-header-actions">
+                                <button class="section-action-btn" onclick="event.stopPropagation(); toggleSection('${currentSection}')" title="${isCollapsed ? 'Expand Section' : 'Collapse Section'}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        ${isCollapsed ? '<polyline points="6 9 12 15 18 9"></polyline>' : '<polyline points="18 15 12 9 6 15"></polyline>'}
+                                    </svg>
+                                </button>
+                                <button class="section-action-btn ${isClosed ? 'active' : ''}" onclick="event.stopPropagation(); toggleSectionClosed('${currentSection}')" title="${isClosed ? 'Open Section' : 'Close Section'}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        ${isClosed ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>' : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'}
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        } else {
+            // Check if this row's section is collapsed or closed
+            const isInCollapsedSection = collapsedSections.has(currentSection);
+            const isInClosedSection = closedSections.has(currentSection);
+            const rowStyle = isInCollapsedSection ? 'style="display: none;"' : '';
+            const closedClass = isInClosedSection ? 'row-closed' : '';
+            
+            // Regular table row
+            html += `
+                <tr class="section-row ${closedClass}" data-section="${currentSection}" ${rowStyle}>
+                    <td class="table-name-cell">${table.name}</td>
+                    <td class="capacity-cell">${table.capacity} (max)</td>
+            `;
+            
+            // Current session fields - disable editing if section is closed
+            ['name', 'contact', 'pax', 'deposit', 'notes'].forEach(field => {
+                const cellId = `${tableId}_${currentTerraceSession}_${field}`;
+                const value = terraceBookings[currentTerraceSession][tableId]?.[field] || '';
+                const filledClass = value ? 'filled' : '';
+                const editableAttr = isInClosedSection ? 'contenteditable="false"' : 'contenteditable="true"';
+                const disabledClass = isInClosedSection ? 'cell-disabled' : '';
+                html += `
+                    <td class="editable-cell ${filledClass} ${disabledClass}" 
+                        ${editableAttr}
+                        data-table="${tableId}" 
+                        data-slot="${currentTerraceSession}" 
+                        data-field="${field}"
+                        data-placeholder=""
+                        id="${cellId}">${value}</td>
+                `;
+            });
+            
+            html += `</tr>`;
+        }
+    });
+    
+    // Total row
+    const totals = calculateTerraceTotals();
+    const currentTotal = totals[currentTerraceSession];
+    html += `
+        <tr class="total-row">
+            <td class="total-cell">Total</td>
+            <td class="total-cell"></td>
+            <td class="total-cell"></td>
+            <td class="total-cell"></td>
+            <td class="total-cell">${currentTotal.pax}</td>
+            <td class="total-cell">${currentTotal.deposit}</td>
+            <td class="total-cell"></td>
+        </tr>
+    `;
+    
+    html += `</tbody>`;
+    table.innerHTML = html;
+    
+    // Add event listeners to editable cells
+    document.querySelectorAll('.editable-cell').forEach(cell => {
+        if (cell.contentEditable === 'true') {
+            cell.addEventListener('blur', handleCellEdit);
+            cell.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+        }
+    });
+}
+
+function switchTerraceSession(session) {
+    currentTerraceSession = session;
+    
+    // Update button states
+    document.querySelectorAll('.session-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-session="${session}"]`).classList.add('active');
+    
+    // Re-render table
+    renderTerraceTable();
+}
+
+function handleCellEdit(event) {
+    const cell = event.target;
+    const tableId = cell.dataset.table;
+    const slot = cell.dataset.slot;
+    const field = cell.dataset.field;
+    const value = cell.textContent.trim();
+    
+    // Initialize booking object if it doesn't exist
+    if (!terraceBookings[slot][tableId]) {
+        terraceBookings[slot][tableId] = {};
+    }
+    
+    // Update the booking data
+    terraceBookings[slot][tableId][field] = value;
+    
+    // Add/remove filled class
+    if (value) {
+        cell.classList.add('filled');
+    } else {
+        cell.classList.remove('filled');
+    }
+    
+    // Update totals
+    updateTerraceTotals();
+    
+    // Save to localStorage
+    saveTerraceBookingsToStorage();
+}
+
+function calculateTerraceTotals() {
+    const totals = {
+        slot1: { pax: 0, deposit: 0 },
+        slot2: { pax: 0, deposit: 0 }
+    };
+    
+    // Calculate totals for slot 1
+    Object.values(terraceBookings.slot1).forEach(booking => {
+        if (booking.pax) {
+            const pax = parseInt(booking.pax) || 0;
+            totals.slot1.pax += pax;
+        }
+        if (booking.deposit) {
+            const deposit = parseFloat(booking.deposit.replace(/[$,]/g, '')) || 0;
+            totals.slot1.deposit += deposit;
+        }
+    });
+    
+    // Calculate totals for slot 2
+    Object.values(terraceBookings.slot2).forEach(booking => {
+        if (booking.pax) {
+            const pax = parseInt(booking.pax) || 0;
+            totals.slot2.pax += pax;
+        }
+        if (booking.deposit) {
+            const deposit = parseFloat(booking.deposit.replace(/[$,]/g, '')) || 0;
+            totals.slot2.deposit += deposit;
+        }
+    });
+    
+    return {
+        slot1: {
+            pax: totals.slot1.pax,
+            deposit: `$${totals.slot1.deposit.toFixed(2)}`
+        },
+        slot2: {
+            pax: totals.slot2.pax,
+            deposit: `$${totals.slot2.deposit.toFixed(2)}`
+        }
+    };
+}
+
+function updateTerraceTotals() {
+    const totals = calculateTerraceTotals();
+    const totalRow = document.querySelector('.total-row');
+    
+    if (totalRow) {
+        const cells = totalRow.querySelectorAll('.total-cell');
+        const currentTotal = totals[currentTerraceSession];
+        cells[4].textContent = currentTotal.pax;
+        cells[5].textContent = currentTotal.deposit;
+    }
+}
+
+function saveTerraceBookingsToStorage() {
+    try {
+        localStorage.setItem('terraceBookings', JSON.stringify(terraceBookings));
+    } catch (e) {
+        console.error('Failed to save terrace bookings:', e);
+    }
+}
+
+function loadTerraceBookingsFromStorage() {
+    try {
+        const saved = localStorage.getItem('terraceBookings');
+        if (saved) {
+            terraceBookings = JSON.parse(saved);
+        }
+    } catch (e) {
+        console.error('Failed to load terrace bookings:', e);
+    }
+}
+
+
+// ============================================
+// TERRACE FULLSCREEN TOGGLE
+// ============================================
+function toggleTerraceFullscreen() {
+    const container = document.getElementById('terrace-container');
+    const btn = document.querySelector('.fullscreen-btn');
+    
+    container.classList.toggle('fullscreen');
+    
+    // Update button icon
+    if (container.classList.contains('fullscreen')) {
+        btn.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+            </svg>
+        `;
+        btn.title = "Exit Fullscreen";
+    } else {
+        btn.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+        `;
+        btn.title = "Toggle Fullscreen";
+    }
+}
+
+// Close fullscreen on ESC key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const container = document.getElementById('terrace-container');
+        if (container && container.classList.contains('fullscreen')) {
+            toggleTerraceFullscreen();
+        }
+    }
+});
+
+// ============================================
+// ZOOM FUNCTIONALITY
+// ============================================
+let currentZoom = 100;
+
+function adjustZoom(delta) {
+    currentZoom = Math.max(50, Math.min(200, currentZoom + delta));
+    const table = document.getElementById('terrace-table');
+    table.style.fontSize = `${currentZoom}%`;
+    document.getElementById('zoom-level').textContent = `${currentZoom}%`;
+}
+
+// ============================================
+// SECTION COLLAPSE
+// ============================================
+function toggleSection(sectionId) {
+    if (collapsedSections.has(sectionId)) {
+        collapsedSections.delete(sectionId);
+    } else {
+        collapsedSections.add(sectionId);
+    }
+    renderTerraceTable();
+}
+
+// ============================================
+// QUICK BOOKING FORM
+// ============================================
+function showQuickBookingForm() {
+    const modal = document.getElementById('quick-booking-modal');
+    const tableSelect = document.getElementById('booking-table');
+    const sessionSelect = document.getElementById('booking-session');
+    
+    // Clear previous entries
+    document.getElementById('quick-booking-form').reset();
+    
+    // Populate table dropdown with only non-section tables from open sections
+    tableSelect.innerHTML = '<option value="">Select table...</option>';
+    
+    let currentSectionId = null;
+    terraceTableData.forEach((table, index) => {
+        if (table.section) {
+            currentSectionId = table.sectionId;
+        } else {
+            // Only add tables from open (not closed) sections
+            if (!closedSections.has(currentSectionId)) {
+                const tableId = `table_${index}`;
+                const option = document.createElement('option');
+                option.value = tableId;
+                option.textContent = `${table.name} (${table.capacity} max)`;
+                tableSelect.appendChild(option);
+            }
+        }
+    });
+    
+    // Set current session as default
+    sessionSelect.value = currentTerraceSession;
+    
+    modal.style.display = 'flex';
+    setTimeout(() => modal.classList.add('active'), 10);
+}
+
+function closeQuickBookingForm() {
+    const modal = document.getElementById('quick-booking-modal');
+    modal.classList.remove('active');
+    setTimeout(() => modal.style.display = 'none', 300);
+}
+
+function submitQuickBooking(event) {
+    if (event) event.preventDefault();
+    
+    const tableId = document.getElementById('booking-table').value;
+    const session = document.getElementById('booking-session').value;
+    const name = document.getElementById('booking-name').value;
+    const contact = document.getElementById('booking-contact').value;
+    const pax = document.getElementById('booking-pax').value;
+    const deposit = document.getElementById('booking-deposit').value;
+    const notes = document.getElementById('booking-notes').value;
+    
+    if (!tableId || !name || !contact || !pax) {
+        showToast('error', 'Missing Information', 'Please fill in all required fields');
+        return;
+    }
+    
+    // Initialize booking object if it doesn't exist
+    if (!terraceBookings[session][tableId]) {
+        terraceBookings[session][tableId] = {};
+    }
+    
+    // Add the booking data
+    terraceBookings[session][tableId] = {
+        name: name,
+        contact: contact,
+        pax: pax,
+        deposit: deposit,
+        notes: notes
+    };
+    
+    // Save to storage
+    saveTerraceBookingsToStorage();
+    
+    // Close modal
+    closeQuickBookingForm();
+    
+    // Switch to the booking's session if different
+    if (session !== currentTerraceSession) {
+        switchTerraceSession(session);
+    } else {
+        // Just re-render the table
+        renderTerraceTable();
+    }
+    
+    // Show success message
+    const tableName = terraceTableData.find((t, i) => `table_${i}` === tableId)?.name || 'table';
+    showToast('success', 'Booking Added', `${name}'s booking added to ${tableName}`);
+}
+
+// ============================================
+// SECTION MENU (OPEN/CLOSE)
+// ============================================
+function showSectionMenu(event, sectionId) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    // Remove any existing menu
+    const existingMenu = document.getElementById('section-context-menu');
+    if (existingMenu) {
+        existingMenu.remove();
+    }
+    
+    // Create context menu
+    const menu = document.createElement('div');
+    menu.id = 'section-context-menu';
+    menu.className = 'context-menu';
+    
+    const isClosed = closedSections.has(sectionId);
+    
+    menu.innerHTML = `
+        <div class="context-menu-item" onclick="toggleSectionClosed('${sectionId}')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                ${isClosed ? 
+                    '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>' : 
+                    '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+                }
+            </svg>
+            ${isClosed ? 'Open Section' : 'Close Section'}
+        </div>
+    `;
+    
+    // Position the menu
+    menu.style.left = event.pageX + 'px';
+    menu.style.top = event.pageY + 'px';
+    
+    document.body.appendChild(menu);
+    
+    // Close menu when clicking elsewhere
+    setTimeout(() => {
+        document.addEventListener('click', function closeMenu() {
+            menu.remove();
+            document.removeEventListener('click', closeMenu);
+        });
+    }, 10);
+}
+
+function toggleSectionClosed(sectionId) {
+    if (closedSections.has(sectionId)) {
+        closedSections.delete(sectionId);
+        showToast('success', 'Section Opened', 'Section is now available for booking');
+    } else {
+        closedSections.add(sectionId);
+        showToast('info', 'Section Closed', 'Section is now unavailable for booking');
+    }
+    
+    // Save to localStorage
+    saveClosedSectionsToStorage();
+    
+    // Re-render table
+    renderTerraceTable();
+}
+
+function saveClosedSectionsToStorage() {
+    try {
+        localStorage.setItem('closedSections', JSON.stringify(Array.from(closedSections)));
+    } catch (e) {
+        console.error('Failed to save closed sections:', e);
+    }
+}
+
+function loadClosedSectionsFromStorage() {
+    try {
+        const saved = localStorage.getItem('closedSections');
+        if (saved) {
+            closedSections = new Set(JSON.parse(saved));
+        }
+    } catch (e) {
+        console.error('Failed to load closed sections:', e);
+    }}

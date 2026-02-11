@@ -81,6 +81,23 @@
             </nav>
             
             <div class="sidebar-footer">
+                <div class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle light/dark mode">
+                    <svg class="theme-icon theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <svg class="theme-icon theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <span class="theme-toggle-label">Dark Mode</span>
+                </div>
                 <div class="user-info">
                     <div class="user-avatar">An</div>
                     <div class="user-details">
@@ -98,207 +115,54 @@
                 <h1 class="page-title" id="page-title">LIVE VIEW</h1>
                 <div class="header-actions">
                     <span class="header-time" id="current-time">Friday, 30 Jan 2026 • 8:45 PM</span>
-                    <button class="header-btn" onclick="refreshData()">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                        </svg>
-                        Refresh
-                    </button>
-                    <button class="header-btn primary" onclick="showQuickBook()">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                        </svg>
-                        Quick Book
-                    </button>
+                    
+
+                    <div class="header-tabs">
+                        <button class="header-tab active" data-tab="rooftop" onclick="switchHeaderTab('rooftop')">
+                            <span class="tab-icon">🏙️</span>
+                            <span class="tab-label">Terrace</span>
+                            <span class="tab-count">8 free</span>
+                        </button>
+                        <button class="header-tab" data-tab="karaoke" onclick="switchHeaderTab('karaoke')">
+                            <span class="tab-icon">🎤</span>
+                            <span class="tab-label">Karaoke</span>
+                            <span class="tab-count">9 free</span>
+                        </button>
+                    </div>
                 </div>
             </header>
 
             <div class="page-container">
                 <!-- LIVE VIEW PAGE -->
                 <div class="page active" id="page-live">
-                    <!-- Live View Tabs -->
-                    <div class="live-tabs">
-                        <button class="live-tab active" data-tab="rooftop">
-                            <span class="live-tab-icon">🏙️</span>
-                            <span class="live-tab-label">Terrace</span>
-                            <span class="live-tab-status"><span class="status-dot available"></span> 8 free</span>
-                        </button>
-                        <button onclick="handleKaraokeLiveTab()" class="live-tab" data-tab="karaoke">
-                            <span class="live-tab-icon">🎤</span>
-                            <span class="live-tab-label">Karaoke Rooms</span>
-                            <span class="live-tab-status"><span class="status-dot available"></span> 9 free</span>
-                        </button>
-                    </div>
-
-                    <!-- Rooftop Tab Content -->
                     <div class="live-tab-content active" id="tab-rooftop">
-                        <div class="live-stats">
-                            <div class="stat-card highlight">
-                                <div class="stat-label">Tables Occupied</div>
-                                <div class="stat-value">12/25</div>
-                            </div>
-                            <div class="stat-card highlight">
-                                <div class="stat-label">Guests Seated</div>
-                                <div class="stat-value">48</div>
-                            </div>
-                            <div class="stat-card highlight">
-                                <div class="stat-label">Reserved Tonight</div>
-                                <div class="stat-value">5</div>
-                            </div>
-                            <div class="stat-card">
-                                <div class="stat-label">Available Now</div>
-                                <div class="stat-value">8</div>
-                            </div>
-                        </div>
-
-                        <div class="live-filters">
-                            <button class="filter-btn" data-status="all">All Tables</button>
-                            <button class="filter-btn active" data-status="available">Available</button>
-                            <button class="filter-btn" data-status="occupied">Occupied</button>
-                            <button class="filter-btn" data-status="reserved">Reserved</button>
-                            <button class="filter-btn" data-status="cleaning">Cleaning</button>
-                        </div>
-
-                        <div class="map-section-full">
-                            <div class="map-header">
-                                <div class="map-title">Terrace Floor Plan</div>
-                                <div class="map-legend">
-                                    <span class="legend-item"><span class="legend-dot available"></span> Available</span>
-                                    <span class="legend-item"><span class="legend-dot occupied"></span> Occupied</span>
-                                    <span class="legend-item"><span class="legend-dot reserved"></span> Reserved</span>
-                                    <span class="legend-item"><span class="legend-dot cleaning"></span> Cleaning</span>
+                        <div class="terrace-sheet-container" id="terrace-container">
+                            <div class="terrace-sheet-header">
+                                <div class="session-toggle">
+                                    <button class="session-btn active" data-session="slot1" onclick="switchTerraceSession('slot1')">
+                                        <span class="session-time">8:00PM - 10:00PM</span>
+                                    </button>
+                                    
+                                    <button class="session-btn" data-session="slot2" onclick="switchTerraceSession('slot2')">
+                                        <span class="session-time">10:30PM - 1:00AM</span>
+                                        <button class="quick-book-btn" onclick="showQuickBookingForm()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Quick Book
+        </button>
+                                    </button>
                                 </div>
                             </div>
                             
-                            <div class="terrace-grid">
-                                <!-- Terrace A Section -->
-                                <div class="terrace-section">
-                                    <div class="section-label">Terrace A</div>
-                                    <div class="section-tables">
-                                        <div class="table-slot occupied" onclick="showTableDetails('A1')">
-                                            <span class="table-number">A1</span>
-                                            <span class="table-pax">2 max</span>
-                                        </div>
-                                        <div class="table-slot available" onclick="showTableDetails('A2')">
-                                            <span class="table-number">A2</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot reserved" onclick="showTableDetails('A3')">
-                                            <span class="table-number">A3</span>
-                                            <span class="table-pax">2 max</span>
-                                        </div>
-                                        <div class="table-slot occupied" onclick="showTableDetails('A4')">
-                                            <span class="table-number">A4</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot available" onclick="showTableDetails('A5')">
-                                            <span class="table-number">A5</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Terrace B Section -->
-                                <div class="terrace-section">
-                                    <div class="section-label">Terrace B</div>
-                                    <div class="section-tables">
-                                        <div class="table-slot occupied" onclick="showTableDetails('B1')">
-                                            <span class="table-number">B1</span>
-                                            <span class="table-pax">5 max</span>
-                                        </div>
-                                        <div class="table-slot cleaning" onclick="showTableDetails('B2')">
-                                            <span class="table-number">B2</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot available" onclick="showTableDetails('B3')">
-                                            <span class="table-number">B3</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot occupied" onclick="showTableDetails('B4')">
-                                            <span class="table-number">B4</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot reserved" onclick="showTableDetails('B5')">
-                                            <span class="table-number">B5</span>
-                                            <span class="table-pax">2 max</span>
-                                        </div>
-                                        <div class="table-slot available" onclick="showTableDetails('B6')">
-                                            <span class="table-number">B6</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot occupied" onclick="showTableDetails('B7')">
-                                            <span class="table-number">B7</span>
-                                            <span class="table-pax">2 max</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Terrace C Section -->
-                                <div class="terrace-section">
-                                    <div class="section-label">Terrace C</div>
-                                    <div class="section-tables">
-                                        <div class="table-slot available" onclick="showTableDetails('C1')">
-                                            <span class="table-number">C1</span>
-                                            <span class="table-pax">6 max</span>
-                                        </div>
-                                        <div class="table-slot occupied" onclick="showTableDetails('C2')">
-                                            <span class="table-number">C2</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot occupied" onclick="showTableDetails('C3')">
-                                            <span class="table-number">C3</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot reserved" onclick="showTableDetails('C4')">
-                                            <span class="table-number">C4</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot available" onclick="showTableDetails('C5')">
-                                            <span class="table-number">C5</span>
-                                            <span class="table-pax">2 max</span>
-                                        </div>
-                                        <div class="table-slot occupied" onclick="showTableDetails('C6')">
-                                            <span class="table-number">C6</span>
-                                            <span class="table-pax">2 max</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Terrace D - Smoking Section -->
-                                <div class="terrace-section smoking">
-                                    <div class="section-label">🚬 Section D </div>
-                                    <div class="section-tables">
-                                        <div class="table-slot occupied" onclick="showTableDetails('D1')">
-                                            <span class="table-number">D1</span>
-                                            <span class="table-pax">6 max</span>
-                                        </div>
-                                        <div class="table-slot available" onclick="showTableDetails('D2')">
-                                            <span class="table-number">D2</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot available" onclick="showTableDetails('D3')">
-                                            <span class="table-number">D3</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot reserved" onclick="showTableDetails('D4')">
-                                            <span class="table-number">D4</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                        <div class="table-slot occupied" onclick="showTableDetails('D5')">
-                                            <span class="table-number">D5</span>
-                                            <span class="table-pax">6 max</span>
-                                        </div>
-                                        <div class="table-slot cleaning" onclick="showTableDetails('D6')">
-                                            <span class="table-number">D6</span>
-                                            <span class="table-pax">4 max</span>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="terrace-sheet-wrapper" id="terrace-sheet-wrapper">
+                                <table class="terrace-sheet" id="terrace-table">
+                                    <!-- Table will be populated by JavaScript -->
+                                </table>
                             </div>
                         </div>
                     </div>
-
                     <!-- Karaoke Tab Content -->
                     <div class="live-tab-content" id="tab-karaoke">
                         <div class="live-stats">
@@ -325,6 +189,13 @@
                             <button class="filter-btn active" data-status="available">Available</button>
                             <button class="filter-btn" data-status="occupied">Occupied</button>
                             <button class="filter-btn" data-status="reserved">Reserved</button>
+                            <button class="quick-book-btn" onclick="showQuickBookingForm()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Quick Book
+        </button>
                         </div>
 
                         <div class="map-section-full">
@@ -924,6 +795,13 @@
                             <div class="settings-section-title">Display</div>
                             <div class="setting-item">
                                 <div class="setting-info">
+                                    <div class="setting-label">Dark Mode</div>
+                                    <div class="setting-desc">Switch between dark and light appearance</div>
+                                </div>
+                                <div class="toggle-switch active" id="theme-toggle-settings" onclick="toggleTheme()"></div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
                                     <div class="setting-label">Auto-refresh Live View</div>
                                     <div class="setting-desc">Automatically update every 30 seconds</div>
                                 </div>
@@ -1022,6 +900,63 @@
 
     <!-- Toast Container -->
     <div class="toast-container" id="toast-container"></div>
+
+    <!-- Quick Booking Modal -->
+    <div class="modal-overlay" id="quick-booking-modal">
+        <div class="modal booking-modal">
+            <div class="modal-header">
+                <span class="modal-title">Quick Add Booking</span>
+                <button class="modal-close" onclick="closeQuickBookingForm()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="quick-booking-form" onsubmit="submitQuickBooking(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Table <span class="required">*</span></label>
+                            <select id="booking-table" required>
+                                <option value="">Select table...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Session <span class="required">*</span></label>
+                            <select id="booking-session" required>
+                                <option value="slot1">8:00PM - 10:00PM</option>
+                                <option value="slot2">10:30PM - 1:00AM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Customer Name <span class="required">*</span></label>
+                            <input type="text" id="booking-name" placeholder="Enter customer name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number <span class="required">*</span></label>
+                            <input type="tel" id="booking-contact" placeholder="0412 345 678" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Number of Guests <span class="required">*</span></label>
+                            <input type="number" id="booking-pax" min="1" placeholder="4" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Deposit Amount</label>
+                            <input type="text" id="booking-deposit" placeholder="\$200.00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="booking-notes" placeholder="Special requests, preferences, etc." rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary" onclick="closeQuickBookingForm()">Cancel</button>
+                <button class="modal-btn primary" onclick="submitQuickBooking(event)">Add Booking</button>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
