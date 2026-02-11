@@ -52,14 +52,11 @@ initTheme();
 
 // Terrace Bar Table Data
 const terraceTableData = [
-    { name: 'Section A', capacity: '', section: true, sectionId: 'section-a' },
     { name: 'A1', capacity: 2 },
     { name: 'A2', capacity: 4 },
     { name: 'A3', capacity: 2 },
     { name: 'A4', capacity: 4 },
     { name: 'A5', capacity: 4 },
-    
-    { name: 'Section B', capacity: '', section: true, sectionId: 'section-b' },
     { name: 'B1', capacity: 5 },
     { name: 'B2', capacity: 4 },
     { name: 'B3', capacity: 4 },
@@ -67,30 +64,24 @@ const terraceTableData = [
     { name: 'B5', capacity: 2 },
     { name: 'B6', capacity: 4 },
     { name: 'B7', capacity: 2 },
-    
-    { name: 'Section C', capacity: '', section: true, sectionId: 'section-c' },
     { name: 'C1', capacity: 6 },
     { name: 'C2', capacity: 5 },
     { name: 'C3', capacity: 6 },
     { name: 'C4', capacity: 4 },
     { name: 'C5', capacity: 2 },
     { name: 'C6', capacity: 2 },
-    
-    { name: 'Section D - Smoking/Cigar Area', capacity: '', section: true, sectionId: 'section-d' },
     { name: 'D1', capacity: 6 },
     { name: 'D2', capacity: 4 },
     { name: 'D3', capacity: 6 },
     { name: 'D4', capacity: 5 },
     { name: 'D5', capacity: 6 },
     { name: 'D6', capacity: 4 },
-    
-    { name: 'Indoor Bar', capacity: '', section: true, sectionId: 'section-indoor' },
     { name: 'DJ Couches CO1', capacity: 4 },
     { name: 'DJ Couches CO2', capacity: 4 },
     { name: 'Bar Table M7', capacity: 5 },
     { name: 'Bar Table M8', capacity: 4 },
-    { name: 'Bar NorthWest M9', capacity: 2 },
-    { name: 'Bar NorthWest M10', capacity: 3 },
+    { name: 'Bar North West M9', capacity: 2 },
+    { name: 'Bar North West M10', capacity: 3 },
     { name: 'Side Table M2 (Stairs)', capacity: 2 },
     { name: 'Side Table M3 (Middle)', capacity: 2 },
     { name: 'Side Table M4 (Cashier)', capacity: 2 }
@@ -1463,14 +1454,13 @@ function renderTerraceTable() {
     
     let html = `
         <thead>
-            <tr>
-                <th class="section-header">TABLE</th>
-                <th class="capacity-header">CAPACITY</th>
-                <th colspan="5" class="time-slot-header">${sessionTime}</th>
-            </tr>
-            <tr>
-                <th class="section-header"></th>
-                <th class="capacity-header"></th>
+                    <tr class="header-row-1">
+            <th class="sticky-col" rowspan="2"></th>
+            <th class="sticky-col" rowspan="2"></th>
+            <th colspan="5" class="time-slot-header">${sessionTime}</th>
+        </tr>
+            <tr class="header-row-2">
+            
                 <th>NAME</th>
                 <th>CONTACT</th>
                 <th>PAX</th>
@@ -1481,79 +1471,33 @@ function renderTerraceTable() {
         <tbody>
     `;
     
-    let currentSection = null;
-    
     terraceTableData.forEach((table, index) => {
         const tableId = `table_${index}`;
         
-        if (table.section) {
-            currentSection = table.sectionId;
-            const isCollapsed = collapsedSections.has(currentSection);
-            const isClosed = closedSections.has(currentSection);
-            const collapseIcon = isCollapsed ? '▶' : '▼';
-            const closedBadge = isClosed ? '<span class="closed-badge">CLOSED</span>' : '';
-            
-            // Section header row with visible action buttons
+        // Regular table row
+        html += `
+            <tr>
+                <td class="table-name-cell sticky-col">${table.name}</td>
+                <td class="capacity-cell sticky-col">${table.capacity} (max)</td>
+        `;
+        
+        // Current session fields
+        ['name', 'contact', 'pax', 'deposit', 'notes'].forEach(field => {
+            const cellId = `${tableId}_${currentTerraceSession}_${field}`;
+            const value = terraceBookings[currentTerraceSession][tableId]?.[field] || '';
+            const filledClass = value ? 'filled' : '';
             html += `
-                <tr class="section-header-row ${isCollapsed ? 'section-collapsed' : ''} ${isClosed ? 'section-closed' : ''}" 
-                    data-section="${currentSection}">
-                    <td colspan="7" class="section-header">
-                        <div class="section-header-content">
-                            <div class="section-header-left" onclick="toggleSection('${currentSection}')">
-                                <span class="section-collapse-icon">${collapseIcon}</span>
-                                <span class="section-name">${table.name.toUpperCase()}</span>
-                                ${closedBadge}
-                            </div>
-                            <div class="section-header-actions">
-                                <button class="section-action-btn" onclick="event.stopPropagation(); toggleSection('${currentSection}')" title="${isCollapsed ? 'Expand Section' : 'Collapse Section'}">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        ${isCollapsed ? '<polyline points="6 9 12 15 18 9"></polyline>' : '<polyline points="18 15 12 9 6 15"></polyline>'}
-                                    </svg>
-                                </button>
-                                <button class="section-action-btn ${isClosed ? 'active' : ''}" onclick="event.stopPropagation(); toggleSectionClosed('${currentSection}')" title="${isClosed ? 'Open Section' : 'Close Section'}">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        ${isClosed ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>' : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'}
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    </td>
-                </tr>
+                <td class="editable-cell ${filledClass}" 
+                    contenteditable="true"
+                    data-table="${tableId}" 
+                    data-slot="${currentTerraceSession}" 
+                    data-field="${field}"
+                    data-placeholder=""
+                    id="${cellId}">${value}</td>
             `;
-        } else {
-            // Check if this row's section is collapsed or closed
-            const isInCollapsedSection = collapsedSections.has(currentSection);
-            const isInClosedSection = closedSections.has(currentSection);
-            const rowStyle = isInCollapsedSection ? 'style="display: none;"' : '';
-            const closedClass = isInClosedSection ? 'row-closed' : '';
-            
-            // Regular table row
-            html += `
-                <tr class="section-row ${closedClass}" data-section="${currentSection}" ${rowStyle}>
-                    <td class="table-name-cell">${table.name}</td>
-                    <td class="capacity-cell">${table.capacity} (max)</td>
-            `;
-            
-            // Current session fields - disable editing if section is closed
-            ['name', 'contact', 'pax', 'deposit', 'notes'].forEach(field => {
-                const cellId = `${tableId}_${currentTerraceSession}_${field}`;
-                const value = terraceBookings[currentTerraceSession][tableId]?.[field] || '';
-                const filledClass = value ? 'filled' : '';
-                const editableAttr = isInClosedSection ? 'contenteditable="false"' : 'contenteditable="true"';
-                const disabledClass = isInClosedSection ? 'cell-disabled' : '';
-                html += `
-                    <td class="editable-cell ${filledClass} ${disabledClass}" 
-                        ${editableAttr}
-                        data-table="${tableId}" 
-                        data-slot="${currentTerraceSession}" 
-                        data-field="${field}"
-                        data-placeholder=""
-                        id="${cellId}">${value}</td>
-                `;
-            });
-            
-            html += `</tr>`;
-        }
+        });
+        
+        html += `</tr>`;
     });
     
     // Total row
@@ -1561,8 +1505,8 @@ function renderTerraceTable() {
     const currentTotal = totals[currentTerraceSession];
     html += `
         <tr class="total-row">
-            <td class="total-cell">Total</td>
-            <td class="total-cell"></td>
+            <td class="total-cell sticky-col">Total</td>
+            <td class="total-cell sticky-col"></td>
             <td class="total-cell"></td>
             <td class="total-cell"></td>
             <td class="total-cell">${currentTotal.pax}</td>
@@ -1776,23 +1720,15 @@ function showQuickBookingForm() {
     // Clear previous entries
     document.getElementById('quick-booking-form').reset();
     
-    // Populate table dropdown with only non-section tables from open sections
+    // Populate table dropdown with all tables
     tableSelect.innerHTML = '<option value="">Select table...</option>';
     
-    let currentSectionId = null;
     terraceTableData.forEach((table, index) => {
-        if (table.section) {
-            currentSectionId = table.sectionId;
-        } else {
-            // Only add tables from open (not closed) sections
-            if (!closedSections.has(currentSectionId)) {
-                const tableId = `table_${index}`;
-                const option = document.createElement('option');
-                option.value = tableId;
-                option.textContent = `${table.name} (${table.capacity} max)`;
-                tableSelect.appendChild(option);
-            }
-        }
+        const tableId = `table_${index}`;
+        const option = document.createElement('option');
+        option.value = tableId;
+        option.textContent = `${table.name} (${table.capacity} max)`;
+        tableSelect.appendChild(option);
     });
     
     // Set current session as default
